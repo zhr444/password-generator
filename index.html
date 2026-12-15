@@ -3,16 +3,20 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Генератор паролей | Portfolio</title>
+    <title data-i18n="title">Генератор паролей | Portfolio</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="container">
-        <h1>Генератор паролей</h1>
+        <div class="lang-switch">
+            <button class="lang-btn active" data-lang="ru">RU</button>
+            <button class="lang-btn" data-lang="en">EN</button>
+        </div>
+        <h1 data-i18n="title-page">Генератор паролей</h1>
 
         <div class="result-container">
             <span id="result"></span>
-            <button class="btn" id="clipboard" title="Скопировать" aria-label="Скопировать пароль">
+            <button class="btn" id="clipboard" title="Скопировать" aria-label="Скопировать">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
@@ -22,32 +26,32 @@
 
         <div class="settings">
             <div class="setting">
-                <label for="length">Длина пароля (<span id="length-val">16</span>)</label>
+                <label for="length"><span data-i18n="length">Длина пароля</span> (<span id="length-val">16</span>)</label>
                 <input type="range" id="length" min="4" max="99" value="16">
             </div>
 
             <div class="setting">
-                <label for="uppercase">Включить A-Z</label>
+                <label for="uppercase" data-i18n="uppercase">Включить A-Z</label>
                 <input type="checkbox" id="uppercase" checked>
             </div>
 
             <div class="setting">
-                <label for="lowercase">Включить a-z</label>
+                <label for="lowercase" data-i18n="lowercase">Включить a-z</label>
                 <input type="checkbox" id="lowercase" checked>
             </div>
 
             <div class="setting">
-                <label for="numbers">Включить 0-9</label>
+                <label for="numbers" data-i18n="numbers">Включить 0-9</label>
                 <input type="checkbox" id="numbers" checked>
             </div>
 
             <div class="setting">
-                <label for="symbols">Включить !@#$%^&*</label>
+                <label for="symbols" data-i18n="symbols">Включить !@#$%^&*</label>
                 <input type="checkbox" id="symbols" checked>
             </div>
         </div>
 
-        <button class="btn btn-large" id="generate">Сгенерировать пароль</button>
+        <button class="btn btn-large" id="generate" data-i18n="generate">Сгенерировать пароль</button>
     </div>
 
     <script src="script.js"></script>

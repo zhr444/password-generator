@@ -102,12 +102,48 @@ body::after {
         40px 0 0 #28c840;
 }
 
+/* Переключатель языка */
+.lang-switch {
+    position: absolute;
+    top: 16px;
+    right: 20px;
+    display: flex;
+    gap: 4px;
+    z-index: 10;
+}
+
+.lang-btn {
+    padding: 4px 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lang-btn:hover {
+    background: rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.lang-btn.active {
+    background: rgba(10, 132, 255, 0.35);
+    color: #ffffff;
+    border-color: rgba(10, 132, 255, 0.5);
+    box-shadow: 0 0 8px rgba(10, 132, 255, 0.25);
+}
+
 h1 {
     text-align: center;
     font-size: 1.35rem;
     font-weight: 600;
     letter-spacing: -0.02em;
     margin-bottom: 22px;
+    margin-top: 16px;
     color: #ffffff;
 }
 
@@ -138,7 +174,6 @@ h1 {
     overflow-wrap: anywhere;
     user-select: all;
 
-    /* чтобы 99 символов не растягивали карточку бесконечно */
     max-height: 140px;
     overflow-y: auto;
     scrollbar-width: thin;
@@ -276,8 +311,7 @@ input[type="range"]::-moz-range-thumb {
     box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
 }
 
-/* Переключатель (свитч) в стиле macOS.
-   Кружок нарисован через radial-gradient — так работает и в Safari. */
+/* Переключатель (свитч) в стиле macOS */
 input[type="checkbox"] {
     -webkit-appearance: none;
     appearance: none;
