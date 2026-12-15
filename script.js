@@ -1,364 +1,112 @@
-/* ============================================================
-   Генератор паролей — стиль macOS 27 (Liquid Glass)
-   ============================================================ */
+const resultEl = document.getElementById('result');
+const lengthEl = document.getElementById('length');
+const lengthValEl = document.getElementById('length-val');
+const uppercaseEl = document.getElementById('uppercase');
+const lowercaseEl = document.getElementById('lowercase');
+const numbersEl = document.getElementById('numbers');
+const symbolsEl = document.getElementById('symbols');
+const generateEl = document.getElementById('generate');
+const clipboardEl = document.getElementById('clipboard');
 
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-}
+const MIN_LENGTH = 4;
+const MAX_LENGTH = 99;
 
-:root {
-    --accent: #0a84ff;
-    --accent-hover: #409cff;
-    --text: rgba(255, 255, 255, 0.92);
-    --text-dim: rgba(255, 255, 255, 0.6);
-    --glass-bg: rgba(28, 28, 32, 0.55);
-    --glass-border: rgba(255, 255, 255, 0.14);
-    --radius-xl: 28px;
-    --radius-lg: 18px;
-    --radius-md: 12px;
-}
+// Обновление отображения длины в реальном времени
+lengthEl.addEventListener('input', (e) => {
+    lengthValEl.innerText = e.target.value;
+});
 
-html,
-body {
-    height: 100%;
-}
+// Копирование пароля в буфер обмена
+clipboardEl.addEventListener('click', () => {
+    const password = resultEl.innerText;
+    if (!password || password === 'Выберите хотя бы 1 опцию') return;
 
-body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
-        "Helvetica Neue", "Segoe UI", sans-serif;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    color: var(--text);
-    background: #0b0b0f;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-    padding: 24px;
-    position: relative;
-    overflow-x: hidden;
-}
+    navigator.clipboard.writeText(password).then(() => {
+        const originalHTML = clipboardEl.innerHTML;
+        clipboardEl.innerHTML = `
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4cc9f0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>`;
+        setTimeout(() => {
+            clipboardEl.innerHTML = originalHTML;
+        }, 2000);
+    });
+});
 
-/* Размытые цветные «пятна» на фоне — как обои macOS */
-body::before,
-body::after {
-    content: "";
-    position: fixed;
-    border-radius: 50%;
-    filter: blur(120px);
-    z-index: -1;
-    pointer-events: none;
-}
+// Обработчик кнопки генерации
+generateEl.addEventListener('click', () => {
+    // Жёсткое ограничение длины в диапазоне 4..99, даже если HTML был изменён вручную
+    const length = Math.min(MAX_LENGTH, Math.max(MIN_LENGTH, +lengthEl.value));
+    const hasLower = lowercaseEl.checked;
+    const hasUpper = uppercaseEl.checked;
+    const hasNumber = numbersEl.checked;
+    const hasSymbol = symbolsEl.checked;
 
-body::before {
-    width: 520px;
-    height: 520px;
-    background: #0a84ff;
-    opacity: 0.35;
-    top: -160px;
-    left: -120px;
-}
+    resultEl.innerText = generatePassword(hasLower, hasUpper, hasNumber, hasSymbol, length);
+});
 
-body::after {
-    width: 460px;
-    height: 460px;
-    background: #bf5af2;
-    opacity: 0.28;
-    bottom: -160px;
-    right: -140px;
-}
+// Основная функция генерации
+function generatePassword(lower, upper, number, symbol, length) {
+    let charset = '';
+    if (lower) charset += 'abcdefghijklmnopqrstuvwxyz';
+    if (upper) charset += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    if (number) charset += '0123456789';
+    if (symbol) charset += '!@#$%^&*()_+~`|}{[]:;?><,./-=';
 
-/* Стеклянная панель */
-.container {
-    position: relative;
-    width: 100%;
-    max-width: 440px;
-    padding: 52px 26px 26px;
-    border-radius: var(--radius-xl);
-    background: var(--glass-bg);
-    -webkit-backdrop-filter: blur(40px) saturate(180%);
-    backdrop-filter: blur(40px) saturate(180%);
-    border: 1px solid var(--glass-border);
-    box-shadow:
-        0 30px 70px rgba(0, 0, 0, 0.55),
-        0 2px 8px rgba(0, 0, 0, 0.35),
-        inset 0 1px 0 rgba(255, 255, 255, 0.16);
-}
-
-/* «Светофор» окна macOS */
-.container::before {
-    content: "";
-    position: absolute;
-    top: 18px;
-    left: 20px;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: #ff5f57;
-    box-shadow:
-        20px 0 0 #febc2e,
-        40px 0 0 #28c840;
-}
-
-h1 {
-    text-align: center;
-    font-size: 1.35rem;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    margin-bottom: 22px;
-    color: #ffffff;
-}
-
-/* Поле с результатом */
-.result-container {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-    min-height: 64px;
-    padding: 14px 16px;
-    margin-bottom: 22px;
-    border-radius: var(--radius-lg);
-    background: rgba(0, 0, 0, 0.28);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
-}
-
-#result {
-    flex: 1;
-    min-width: 0;
-    font-family: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 1.05rem;
-    line-height: 1.45;
-    letter-spacing: 0.5px;
-    color: #64d2ff;
-    word-break: break-all;
-    overflow-wrap: anywhere;
-    user-select: all;
-
-    /* чтобы 99 символов не растягивали карточку бесконечно */
-    max-height: 140px;
-    overflow-y: auto;
-    scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
-}
-
-#result::-webkit-scrollbar {
-    width: 6px;
-}
-
-#result::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.22);
-    border-radius: 999px;
-}
-
-#result::-webkit-scrollbar-track {
-    background: transparent;
-}
-
-/* Кнопки */
-.btn {
-    flex: none;
-    width: 38px;
-    height: 38px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    border-radius: var(--radius-md);
-    background: rgba(255, 255, 255, 0.08);
-    color: rgba(255, 255, 255, 0.9);
-    cursor: pointer;
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    transition: background-color 0.2s ease, transform 0.12s ease, box-shadow 0.2s ease;
-}
-
-.btn:hover {
-    background: rgba(255, 255, 255, 0.16);
-}
-
-.btn:active {
-    transform: scale(0.94);
-}
-
-.btn svg {
-    width: 20px;
-    height: 20px;
-}
-
-/* Группа настроек — как секция в System Settings */
-.settings {
-    display: flex;
-    flex-direction: column;
-    padding: 2px 16px;
-    border-radius: var(--radius-lg);
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.setting {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 13px 0;
-    font-size: 0.95rem;
-    color: var(--text);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-.setting:last-child {
-    border-bottom: none;
-}
-
-.setting label {
-    cursor: pointer;
-}
-
-#length-val {
-    color: #64d2ff;
-    font-variant-numeric: tabular-nums;
-    font-weight: 600;
-}
-
-/* Слайдер в стиле macOS */
-input[type="range"] {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 50%;
-    height: 22px;
-    background: transparent;
-    cursor: pointer;
-    accent-color: var(--accent);
-}
-
-input[type="range"]::-webkit-slider-runnable-track {
-    height: 4px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.16);
-}
-
-input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 20px;
-    height: 20px;
-    margin-top: -8px;
-    border-radius: 50%;
-    background: #ffffff;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45), 0 0 0 0.5px rgba(0, 0, 0, 0.08);
-    transition: transform 0.15s ease;
-}
-
-input[type="range"]:hover::-webkit-slider-thumb {
-    transform: scale(1.08);
-}
-
-input[type="range"]:active::-webkit-slider-thumb {
-    transform: scale(1.15);
-}
-
-input[type="range"]::-moz-range-track {
-    height: 4px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.16);
-}
-
-input[type="range"]::-moz-range-thumb {
-    width: 20px;
-    height: 20px;
-    border: none;
-    border-radius: 50%;
-    background: #ffffff;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
-}
-
-/* Переключатель (свитч) в стиле macOS.
-   Кружок нарисован через radial-gradient — так работает и в Safari. */
-input[type="checkbox"] {
-    -webkit-appearance: none;
-    appearance: none;
-    flex: none;
-    width: 48px;
-    height: 28px;
-    border-radius: 999px;
-    background-color: rgba(255, 255, 255, 0.14);
-    background-image: radial-gradient(circle at center, #ffffff 10px, rgba(255, 255, 255, 0) 11px);
-    background-repeat: no-repeat;
-    background-size: 28px 28px;
-    background-position: 0px center;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
-    cursor: pointer;
-    transition: background-color 0.25s ease, background-position 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-input[type="checkbox"]:checked {
-    background-color: var(--accent);
-    background-position: 20px center;
-}
-
-input[type="checkbox"]:focus-visible,
-input[type="range"]:focus-visible,
-.btn:focus-visible {
-    outline: 2px solid var(--accent-hover);
-    outline-offset: 2px;
-}
-
-/* Главная кнопка */
-.btn-large {
-    width: 100%;
-    height: auto;
-    margin-top: 20px;
-    padding: 15px;
-    font-size: 1rem;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    color: #ffffff;
-    border: none;
-    border-radius: var(--radius-md);
-    background: linear-gradient(180deg, #409cff 0%, #0a84ff 55%, #0071e3 100%);
-    box-shadow:
-        0 6px 18px rgba(10, 132, 255, 0.35),
-        inset 0 1px 0 rgba(255, 255, 255, 0.35);
-}
-
-.btn-large:hover {
-    background: linear-gradient(180deg, #59a9ff 0%, #1a8dff 55%, #0a7ce8 100%);
-    box-shadow:
-        0 8px 24px rgba(10, 132, 255, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.4);
-}
-
-.btn-large:active {
-    transform: scale(0.98);
-}
-
-/* Фолбэк, если браузер не поддерживает backdrop-filter */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-    .container {
-        background: rgba(30, 30, 34, 0.96);
-    }
-}
-
-/* Мобильная адаптация */
-@media (max-width: 480px) {
-    body {
-        padding: 16px;
+    if (charset === '') {
+        return 'Выберите хотя бы 1 опцию';
     }
 
-    .container {
-        padding: 48px 18px 20px;
-        border-radius: 24px;
+    let password = '';
+    const charsetLength = charset.length;
+
+    // Использование Crypto API для создания по-настоящему случайных значений
+    const randomValues = new Uint32Array(length);
+    crypto.getRandomValues(randomValues);
+
+    for (let i = 0; i < length; i++) {
+        password += charset[randomValues[i] % charsetLength];
     }
 
-    .settings {
-        padding: 2px 12px;
-    }
+    // Гарантируем, что все выбранные наборы символов точно попадут в пароль
+    password = ensureRequiredChars(password, lower, upper, number, symbol, length);
 
-    input[type="range"] {
-        width: 42%;
-    }
+    return password;
 }
+
+// Функция, гарантирующая наличие как минимум одного символа из выбранных категорий
+function ensureRequiredChars(currentPassword, lower, upper, number, symbol, length) {
+    const passArray = currentPassword.split('');
+    const requiredChars = [];
+
+    if (lower) requiredChars.push(getRandomChar('abcdefghijklmnopqrstuvwxyz'));
+    if (upper) requiredChars.push(getRandomChar('ABCDEFGHIJKLMNOPQRSTUVWXYZ'));
+    if (number) requiredChars.push(getRandomChar('0123456789'));
+    if (symbol) requiredChars.push(getRandomChar('!@#$%^&*()_+~`|}{[]:;?><,./-='));
+
+    // Подменяем первые символы обязательными (с учётом длины пароля)
+    for (let i = 0; i < requiredChars.length && i < length; i++) {
+        passArray[i] = requiredChars[i];
+    }
+
+    // Перемешиваем массив по алгоритму Фишера-Йетса с использованием Crypto API
+    for (let i = passArray.length - 1; i > 0; i--) {
+        const randomValues = new Uint32Array(1);
+        crypto.getRandomValues(randomValues);
+        const j = randomValues[0] % (i + 1);
+
+        [passArray[i], passArray[j]] = [passArray[j], passArray[i]];
+    }
+
+    return passArray.join('');
+}
+
+// Вспомогательная функция для получения одного криптографически случайного символа
+function getRandomChar(charset) {
+    const randomValues = new Uint32Array(1);
+    crypto.getRandomValues(randomValues);
+    return charset[randomValues[0] % charset.length];
+}
+
+// Генерируем первый пароль при загрузке страницы
+generateEl.click();
